@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.db
+*.db-*
+*.sqlite*
+*.parquet
+*.log
+*.env
+*.pem
+*.key
+research-data/
+sandbox/
+*.jsonl
+*.jsonl.gz

@@ -1,0 +1,84 @@
+{
+  "entries": [
+    {
+      "bet": {
+        "cond": "0x9f3d573c4e84034e22c94df4d06139dce551035c079cb6acaf796cb574f96b35",
+        "shares": 5.561735261401557,
+        "cost": 5.0,
+        "fee": 0.025249999999999995,
+        "pnl": 0.536485261401557
+      },
+      "primary": {
+        "response": [
+          {
+            "conditionId": "0x9f3d573c4e84034e22c94df4d06139dce551035c079cb6acaf796cb574f96b35",
+            "closed": true,
+            "umaResolutionStatus": "resolved",
+            "outcomes": "[\"Yes\", \"No\"]",
+            "outcomePrices": "[\"1\", \"0\"]"
+          }
+        ]
+      }
+    },
+    {
+      "bet": {
+        "cond": "0xf58b99c40be1965462f5fba740f786253741ee1f9feccc330c29d7c0469b64c5",
+        "shares": 11.904761904761905,
+        "cost": 5.0,
+        "fee": 0.14500000000000002,
+        "pnl": 6.7597619047619055
+      },
+      "primary": {
+        "response": [
+          {
+            "conditionId": "0xf58b99c40be1965462f5fba740f786253741ee1f9feccc330c29d7c0469b64c5",
+            "closed": true,
+            "umaResolutionStatus": "resolved",
+            "outcomes": "[\"Yes\", \"No\"]",
+            "outcomePrices": "[\"1\", \"0\"]"
+          }
+        ]
+      }
+    },
+    {
+      "bet": {
+        "cond": "0xe6cd89410b2d4fc387053d40d057dad9e50fb36fbf1f1471c3127ab7d3a04740",
+        "shares": 5.376344086021505,
+        "cost": 5.0,
+        "fee": 0.017499999999999988,
+        "pnl": 0.3588440860215051
+      },
+      "primary": {
+        "response": [
+          {
+            "conditionId": "0xe6cd89410b2d4fc387053d40d057dad9e50fb36fbf1f1471c3127ab7d3a04740",
+            "closed": true,
+            "umaResolutionStatus": "resolved",
+            "outcomes": "[\"Yes\", \"No\"]",
+            "outcomePrices": "[\"1\", \"0\"]"
+          }
+        ]
+      }
+    },
+    {
+      "bet": {
+        "cond": "0xac495a818afcee4cdce3f6e726007dee34c3f15c3cac91c0e13db7fc2165eb0f",
+        "shares": 5.319148936170213,
+        "cost": 5.0,
+        "fee": 0.015000000000000012,
+        "pnl": 0.30414893617021266
+      },
+      "primary": {
+        "response": [
+          {
+            "conditionId": "0xac495a818afcee4cdce3f6e726007dee34c3f15c3cac91c0e13db7fc2165eb0f",
+            "closed": true,
+            "umaResolutionStatus": "resolved",
+            "outcomes": "[\"Yes\", \"No\"]",
+            "outcomePrices": "[\"1\", \"0\"]"
+          }
+        ]
+      }
+    }
+  ]
+}
