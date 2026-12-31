@@ -32,3 +32,7 @@ Research code and tested market hypotheses. Each project page describes the resu
 Run the bundled tests with Python 3.12. From a project directory with tests, run `python -B -m unittest discover -s tests`. The AAA project requires `tzdata` on Windows. Some historical scripts require additional inputs or earlier tools to reproduce their results. See [local validation](VALIDATION.md).
 
 Trading databases, private archives, and server configuration are stored separately. `SOURCE_HASHES.json` records upstream file hashes before publication edits.
+
+## Privacy
+
+Keep third-party account identifiers, participant profiles, raw receipts, and transaction-level captures in private research storage. Publish aggregate results or synthetic fixtures. Public contract addresses and market identifiers may be included when needed to reproduce a check.

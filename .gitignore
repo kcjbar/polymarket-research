@@ -12,3 +12,4 @@ research-data/
 sandbox/
 *.jsonl
 *.jsonl.gz
+projects/*/reports/

@@ -16,7 +16,6 @@ from eth_utils import keccak
 
 RPC = 'https://polygon-bor-rpc.publicnode.com'
 CONTRACT = '0xee3afe347d5c74317041e2618c49534daf887c24'
-TX = '0x9e7158aa11dc4c722d91acbc3b8b95e342b0cbfeb8265f9a44ce211e62cac0d1'
 SIGNATURE = 'DisputePrice(address,address,address,bytes32,uint256,bytes,int256)'
 TOPIC = '0x' + keccak(text=SIGNATURE).hex()
 ABI_SHA = 'd6a09bb47ed210dcb28635f3e4ddb652dcc106355876c72adb760d4f606a4328'
@@ -40,24 +39,20 @@ def decode_event(log):
     topics = log['topics']
     if len(topics) != 4 or topics[0].lower() != TOPIC:
         raise ValueError('wrong_event_topics')
-    addresses = []
     for topic in topics[1:]:
         raw = bytes.fromhex(topic.removeprefix('0x'))
         if len(raw) != 32 or any(raw[:12]):
             raise ValueError('invalid_indexed_address')
-        addresses.append('0x' + raw[12:].hex())
     data = bytes.fromhex(log['data'].removeprefix('0x'))
     identifier, timestamp, ancillary, price = decode(TYPES, data, strict=True)
     if encode(TYPES, (identifier, timestamp, ancillary, price)) != data:
         raise ValueError('noncanonical_abi_payload')
-    return dict(zip(('requester', 'proposer', 'disputer'), addresses),
-                identifier_hex='0x' + identifier.hex(), timestamp=timestamp,
-                ancillary_hex='0x' + ancillary.hex(), proposed_price=price,
-                ancillary_sha256=hashlib.sha256(ancillary).hexdigest())
+    return dict(identifier_hex='0x' + identifier.hex(), timestamp=timestamp,
+                proposed_price=price)
 
 
 def receipt_event(receipt):
-    if receipt['transactionHash'].lower() != TX or receipt['status'] != '0x1':
+    if not re.fullmatch(r'0x[0-9a-fA-F]{64}', receipt['transactionHash']) or receipt['status'] != '0x1':
         raise ValueError('wrong_or_failed_receipt')
     matches = [x for x in receipt['logs'] if x['address'].lower() == CONTRACT
                and x.get('topics') and x['topics'][0].lower() == TOPIC]
@@ -74,13 +69,13 @@ def compare_canonical_block(receipt, block):
     if block['hash'] != receipt['blockHash'] or block['number'] != receipt['blockNumber']:
         raise ValueError('canonical_block_mismatch')
     tx_index = int(receipt['transactionIndex'], 16)
-    if block['transactions'][tx_index].lower() != TX:
+    if block['transactions'][tx_index].lower() != receipt['transactionHash'].lower():
         raise ValueError('block_transaction_mismatch')
 
 
 def compare_chain(receipt, log, block, logs):
     compare_canonical_block(receipt, block)
-    matching = [x for x in logs if x['transactionHash'].lower() == TX
+    matching = [x for x in logs if x['transactionHash'].lower() == receipt['transactionHash'].lower()
                 and x['logIndex'] == log['logIndex']]
     if len(matching) != 1:
         raise ValueError('block_query_missing_or_duplicate_event')
@@ -99,16 +94,15 @@ def main():
     raw_receipt = args.receipt.read_bytes()
     receipt = json.loads(raw_receipt)['result']
     check_interface(args.interface.read_bytes())
-    log, decoded = receipt_event(receipt)
+    log, _ = receipt_event(receipt)
     out = dict(version='uma-positive-control.1', started_ms=time.time_ns() // 1000000,
-               receipt_sha256=hashlib.sha256(raw_receipt).hexdigest(), abi_sha256=ABI_SHA,
-               transaction=TX, rpc=RPC, maximum_rpc_calls=3, calls=[],
+               abi_sha256=ABI_SHA, rpc=RPC, maximum_rpc_calls=3, calls=[],
                history_complete=False, transactions_sent=0, decoding_verified=False)
 
     def rpc(method, params):
         if len(out['calls']) >= 3:
             raise ValueError('call_budget_exceeded')
-        call = dict(method=method, params=params, sent_ms=time.time_ns() // 1000000)
+        call = dict(method=method, sent_ms=time.time_ns() // 1000000)
         out['calls'].append(call)
         request = urllib.request.Request(RPC, data=json.dumps(dict(
             jsonrpc='2.0', id=len(out['calls']), method=method, params=params)).encode(),
@@ -119,7 +113,6 @@ def main():
         if len(data) > 2 * 1024 * 1024:
             raise ValueError('response_size_cap')
         value = json.loads(data)
-        call.update(response_sha256=hashlib.sha256(data).hexdigest(), response=value)
         if 'error' in value or value.get('result') is None:
             raise ValueError('rpc_error_or_null')
         return value['result']
@@ -129,21 +122,14 @@ def main():
             raise ValueError('wrong_chain')
         block = rpc('eth_getBlockByNumber', [receipt['blockNumber'], False])
         compare_canonical_block(receipt, block)
-        out.update(receipt_verified=True, decoding_verified=True, decoded=decoded,
-                   block_number=int(receipt['blockNumber'], 16),
-                   log_index=int(log['logIndex'], 16),
-                   block_timestamp=int(block['timestamp'], 16))
+        out.update(receipt_verified=True, decoding_verified=True)
         logs = rpc('eth_getLogs', [dict(address=CONTRACT, fromBlock=receipt['blockNumber'],
                                        toBlock=receipt['blockNumber'], topics=[TOPIC])])
         compare_chain(receipt, log, block, logs)
-        out.update(status='positive_control_pass', decoding_verified=True,
-                   block_number=int(receipt['blockNumber'], 16),
-                   log_index=int(log['logIndex'], 16), decoded=decoded,
-                   block_timestamp=int(block['timestamp'], 16))
+        out.update(status='positive_control_pass', decoding_verified=True)
     except Exception as exc:
         out.update(status=('positive_receipt_pass_log_query_failed' if out.get('receipt_verified')
-                           else 'positive_control_failed'), error_type=type(exc).__name__,
-                   error=str(exc)[:200])
+                           else 'positive_control_failed'), error_type=type(exc).__name__)
     out['finished_ms'] = time.time_ns() // 1000000
     args.out.write_text(json.dumps(out, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({k: out[k] for k in ('status', 'decoding_verified', 'history_complete')}))

@@ -162,6 +162,10 @@ def main():
         pool={k:v for k,v in pool.items() if k!='markets'},selected_markets=len(markets),missing_conditions=missing,
         counts=dict(counts),cache_files=file_meta,summaries=summaries,cells=cells,
         selected_non_binary_terminal_prices=sum(sorted(map(D,m['terminal_prices']))!=[D(0),D(1)] for m in markets))
+    # Preserve the analysis tie-break order with report-local ordinals.
+    ordered = sorted(rows, key=lambda row: (row['t'], row['cond'], row['trade_key']))
+    for index, row in enumerate(ordered):
+        row['trade_key'] = [index]
     (OUT/'entries.json').write_text(json.dumps(rows,ensure_ascii=False)+'\n',encoding='utf-8')
     (OUT/'audit.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     for name,variants in summaries.items():

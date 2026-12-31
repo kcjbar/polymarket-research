@@ -64,8 +64,8 @@ def run(folder):
     assert w['cash_units']==6925250 and w['positions_units'][str(token)]==5980393 and w['paused']
     assert hashlib.sha256(main.read_bytes()).hexdigest()==MAIN_SHA
     return dict(mode='offline_diagnostic_only',source_sha256=hashlib.sha256(raw).hexdigest(),synthetic_pair=pair_state,
-        synthetic_pair_cash_change_units=pair_state['cash_units']-250000000,foreign_witness=w,
-        foreign_witness_transaction=r['transactionHash'],foreign_cash_baseline_is_hypothetical=True,
+        synthetic_pair_cash_change_units=pair_state['cash_units']-250000000,witness_fee_units=w['orders']['foreign-order-validation']['fee'],
+        foreign_cash_baseline_is_hypothetical=True,
         foreign_forecast_zero_is_explicit_stress_fixture=True,foreign_order_terminal_status_is_fixture=True,
         restart_and_duplicate_checks=True,new_public_requests=0,actual_our_orders=0,actual_our_fills=0,signed_orders=0,
         forward_paper_started=False,live_admission=False,economic_net=None,other_costs=None,credited_payout=0,
@@ -76,6 +76,6 @@ if __name__=='__main__':
     with tempfile.TemporaryDirectory(prefix='receipt-paper-replay-') as tmp:
         result=run(Path(tmp))
         # Durable proof databases stay local, separately from the canonical paper account.
-        for name in ('synthetic-pair.db','foreign-witness.db'):(OUT/name).write_bytes((Path(tmp)/name).read_bytes())
+        (OUT/'synthetic-pair.db').write_bytes((Path(tmp)/'synthetic-pair.db').read_bytes())
     (OUT/'review.json').write_text(json.dumps(result,indent=2)+'\n',encoding='utf8')
-    print(json.dumps(dict(synthetic_cash_change=result['synthetic_pair_cash_change_units'],witness_fee=result['foreign_witness']['orders']['foreign-order-validation']['fee'],main_unchanged=True,live_admission=False)))
+    print(json.dumps(dict(synthetic_cash_change=result['synthetic_pair_cash_change_units'],witness_fee=result['witness_fee_units'],main_unchanged=True,live_admission=False)))
